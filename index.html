@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breve Virá - Quiz Bíblico</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background:#000;
+  color:white;
+}
+
+#telaInicial {
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.banner {
+  height:35vh;
+  max-height:260px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin-top:10px;
+}
+
+.banner img {
+  width:calc(100% - 10px);
+  border-radius:12px;
+}
+
+.intro img {
+  width:100%;
+  height:auto;
+  display:block;
+  border-radius:12px;
+  margin-bottom:30px;
+}
+
+.areaInicio {
+  flex:1;
+  padding:20px;
+  text-align:center;
+}
+
+button {
+  padding:15px;
+  width:100%;
+  border:none;
+  border-radius:10px;
+  background:#e74c3c;
+  color:white;
+  font-size:18px;
+  cursor:pointer;
+}
+
+.opcao {
+  margin-top:10px;
+  background:#3498db;
+}
+
+#quiz {
+  display:none;
+  padding:20px;
+  overflow-y:auto;
+}
+
+#referencia {
+  color:#ccc;
+  margin-top:5px;
+}
+
+#resultado {
+  margin-top:15px;
+}
+
+.linha {
+  height:2px;
+  background:linear-gradient(to right, transparent, #4cffc3, transparent);
+  margin:20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div id="telaInicial">
+
+  <div class="banner">
+    <img src="banner.png">
+  </div>
+
+  <div class="areaInicio">
+    <h1>📖 BREVE VIRÁ</h1>
+    <h2>Teste Seus Conhecimentos!!!</h2>
+    <br><br>
+    <button onclick="iniciarQuiz()">Começar</button>
+  </div>
+
+</div>
+
+<div id="quiz">
+
+  <div class="intro">
+  <img src="intro.png">
+</div>
+
+
+  <h2 id="pergunta"></h2>
+  <p id="referencia"></p>
+
+  <div class="linha"></div>
+
+  <button class="opcao" onclick="responder(0)"></button>
+  <button class="opcao" onclick="responder(1)"></button>
+  <button class="opcao" onclick="responder(2)"></button>
+  <button class="opcao" onclick="responder(3)"></button>
+
+  <div class="linha"></div>
+
+  <p id="resultado"></p>
+
+  <button id="btnProximo" onclick="proximaPergunta()" style="display:none; margin-top:15px;">
+    👉 Próxima pergunta
+  </button>
+
+</div>
+
+<script>
+
+const perguntas = [
+  {
+    texto: "🤔 01. O QUE OS SEGUIDORES DE JESUS LHE PEDIRAM❓⁉️",
+    referencia: "📖 LUCAS 11:1",
+    opcoes: ["⚽ ENSINA-NOS A COZINHAR","🏀 ENSINA-NOS A CANTAR","🏐 ENSINA-NOS A PESCAR","🏈 ENSINA-NOS A ORAR"],
+    correta: 3
+  },
+  {
+    texto: "🤔 02. O QUE É ORAÇÃO❓⁉️",
+    referencia: "📖 SALMOS 62:8",
+    opcoes: ["⚽ É O DERRAMAR / ABRIR DO CORAÇÃO A DEUS","🏀 É SE PORTAR COMO PAPAGAIO DIANTE DE DEUS","🏐 É UMA COISA DECORADA E REPETITIVA","🏈 É UMA MOEDA DE TROCA PARA ALCANÇAR AS BENÇÃOS DE DEUS"],
+    correta: 0
+  },
+  {
+    texto: "🤔 03. A QUEM DEVEMOS ORAR❓⁉️",
+    referencia: "📖 MATEUS 6:6",
+    opcoes: ["⚽ AS IMAGENS","🏀 AO PAI (DEUS)","🏐 AOS PROFETAS","🏈 AOS DISCÍPULOS DE JESUS"],
+    correta: 1
+  },
+  {
+    texto: "🤔 04. EM NOME DE QUEM DEVEMOS ORAR❓⁉️",
+    referencia: "📖 JOÃO 14:13, 14",
+    opcoes: ["⚽ EM NOME DO PAPA","🏀 EM NOME DE TODOS OS SANTOS","🏐 EM NOME DE JESUS","🏈 EM NOME DA VIRGEM MARIA"],
+    correta: 2
+  },
+  {
+    texto: "🤔 05. QUAL É A ORAÇÃO MODELO❓⁉️",
+    referencia: "📖 MATEUS 6:9-13",
+    opcoes: ["⚽ A ORAÇÃO DO PAI NOSSO","🏀 A ORAÇÃO DE SANTO AGOSTINHO","🏐 A ORAÇÃO DA ONÇA","🏈 A ORAÇÃO DO COPO COM ÁGUA"],
+    correta: 0
+  },
+  {
+    texto: "🤔 06. QUAL A POSIÇÃO IDEAL PARA SE ORAR❓⁉️",
+    referencia: "📖 LUCAS 22:41",
+    opcoes: ["⚽ ASSENTADOS","🏀 DE JOELHOS","🏐 DE PÉ","🏈 DEITADO"],
+    correta: 1
+  },
+  {
+    texto: "✍️ 07. ASSINALE A ALTERNATIVA QUE NÃO FAZ SENTIDO:",
+    referencia: "🤔 QUANDO ORAR❓⁉️ 📖 DANIEL 6:10; 📖 JOÃO 6:10, 11; 📖 MATEUS 26:41; 📖 JOÃO 6:12, 13;.",
+    opcoes: ["⚽ UMA VEZ POR MÊS","🏀 ANTES DAS REFEIÇÕES","🏐 QUANDO TENTADOS","🏈 ANTES DE DECISÕES DIFÍCEIS"],
+    correta: 0
+  },
+  {
+    texto: "🤔 08. QUAL ERA O COSTUME DE JESUS❓⁉️",
+    referencia: "📖 MATEUS 14:13.",
+    opcoes: ["⚽ DESCANSAR A SOMBRA DE UMA ÁRVORE","🏀 ASSISTIR NETFLIX AOS DOMINGOS","🏐 COMER PEIXES A BEIRA MAR","🏈 IR SEMPRE PARA UM LUGAR RESERVADO"],
+    correta: 3
+  },
+  {
+    texto: "🤔 09. QUAL DAS ALTERNATIVAS LISTADAS NÃO FAZ PARTE DA PROMESSA DE JESUS❓⁉️",
+    referencia: "📖 MATEUS 7:7, 8",
+    opcoes: ["⚽ PEDI E DAR-SE-VOS-Á","🏀 UMA PORTA FECHADA","🏐 BUSCAI E ACHAREIS","🏈 BATEI E ABRIR-SE-VOS-Á"],
+    correta: 1
+  },
+  {
+    texto: "🤔 10. POR QUE ALGUMAS VEZES NÃO RECEBEMOS O QUE PEDIMOS❓⁉️",
+    referencia: "📖 TIAGO 4:3",
+    opcoes: ["⚽ POR QUE SABEMOS PEDIR","🏀 POR QUE PEDIMOS O PERDÃO DOS PECADOS","🏐 POR QUE AGRADECEMOS A DEUS","🏈 POR QUE PEDIMOS MAL"],
+    correta: 3
+  }
+];
+
+let atual = 0;
+let pontos = 0;
+
+function iniciarQuiz() {
+  document.getElementById("telaInicial").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  mostrarPergunta();
+}
+
+function mostrarPergunta() {
+  let p = perguntas[atual];
+  document.getElementById("pergunta").innerText = p.texto;
+  document.getElementById("referencia").innerText = p.referencia;
+
+  let botoes = document.querySelectorAll(".opcao");
+  p.opcoes.forEach((op, i) => botoes[i].innerText = op);
+
+  document.getElementById("resultado").innerText = "";
+  document.getElementById("btnProximo").style.display = "none";
+}
+
+function responder(escolha) {
+  let correta = perguntas[atual].correta;
+
+  if (escolha === correta) {
+    pontos++;
+    document.getElementById("resultado").innerText = "✅ UHUUU!!! VOCÊ ACERTOU.";
+  } else {
+    document.getElementById("resultado").innerText = "❌ QUE PENA!!! VOCÊ ERROU.";
+  }
+
+  document.getElementById("btnProximo").style.display = "block";
+}
+
+function proximaPergunta() {
+  atual++;
+
+  if (atual < perguntas.length) {
+    mostrarPergunta();
+  } else {
+    document.getElementById("quiz").innerHTML = `
+      <h2>🎉 FIM DO DESAFIO!!! <br>VOCÊ ACERTOU ${pontos} de ${perguntas.length}</h2>
+
+      <div style="margin-top:20px;">
+        <img src="banner2.png" style="width:100%; border-radius:12px;">
+      </div>
+
+      <div class="linha"></div>
+
+
+
+      <h2>✍️ Diante da verdade apresentada pela Palavra de Deus, você deseja hoje tomar a decisão de buscar uma vida mais íntima com Jesus, separando diariamente um tempo para oração, comunhão e entrega total ao Senhor, permitindo que Ele dirija seus passos e transforme sua vida???.</h2>
+
+<div class="linha"></div>
+<div class="linha"></div>
+
+      <button onclick="respostaDecisao(true)">✅ SIM</button>
+      <button onclick="respostaDecisao(false)" style="margin-top:10px;">❌ NÃO</button>
+
+      <p id="respostaFinal" style="margin-top:20px;"></p>
+
+      <!-- ================= FEEDBACK ================= -->
+
+      <div style="margin-top:40px; padding:20px; background:#0e1a2b; border-radius:10px; color:white; text-align:center;">
+
+        <h3>💬 DEIXE SEU FEEDBACK</h3>
+
+        <input type="text" id="fbNome" placeholder="NOME E SOBRENOME" style="width:90%; padding:10px; margin:5px; border-radius:6px; border:none;">
+
+        <textarea id="fbComentario" placeholder="COMENTÁRIO (CURTO)" style="width:90%; padding:10px; margin:5px; border-radius:6px; border:none;"></textarea>
+
+        <br>
+
+        <select id="fbNota" style="padding:10px; margin:10px; border-radius:6px; border:none;">
+          <option value="">AVALIAÇÃO</option>
+          <option>⭐ 1</option>
+          <option>⭐⭐ 2</option>
+          <option>⭐⭐⭐ 3</option>
+          <option>⭐⭐⭐⭐ 4</option>
+          <option>⭐⭐⭐⭐⭐ 5</option>
+        </select>
+
+        <br>
+
+        <button onclick="enviarFeedback()" style="background:#4cffc3; border:none; padding:12px 20px; border-radius:8px; font-weight:bold; cursor:pointer;">
+          ENVIAR FEEDBACK
+        </button>
+
+      </div>
+
+      <div style="text-align:center; margin-top:20px; font-size:12px; color:#aaa;">
+        😌 Desenvolvido por RAYPROJECTS
+      </div>
+    `;
+  }
+}
+
+function respostaDecisao(escolha) {
+  document.getElementById("respostaFinal").innerText =
+    escolha ? "🥳 PARABÉNS PELA SUA DECISÃO!!!" : "😭 RESPEITAMOS SUA DECISÃO.";
+}
+
+function enviarFeedback() {
+  var nome = document.getElementById("fbNome").value;
+  var comentario = document.getElementById("fbComentario").value;
+  var nota = document.getElementById("fbNota").value;
+
+  if (!nome || !comentario || !nota) {
+    alert("Preencha todos os campos!");
+    return;
+  }
+
+  var mensagem = "📊 FEEDBACK - BREVE VIRÁ\n\n" +
+                 "👤 Nome: " + nome + "\n" +
+                 "⭐ Avaliação: " + nota + "\n" +
+                 "💬 Comentário: " + comentario;
+
+  var telefone = "5511975521048";
+
+  var url = "https://wa.me/" + telefone + "?text=" + encodeURIComponent(mensagem);
+
+  window.open(url, "_blank");
+}
+
+</script>
+
+</body>
+</html>
